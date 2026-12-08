@@ -11,6 +11,7 @@ import {
   frontmatterUnclosed,
   localDateKey,
   normalizeEmail,
+  normalizeNewlines,
   normalizeText,
   parseAttendees,
   parseDateKey,
@@ -295,7 +296,8 @@ export function buildIndex(rootPath: string, cache: Map<string, CachedFile> = ne
     const entry: CachedFile = {
       mtimeMs: file.mtimeMs,
       size: file.size,
-      text: read && 'text' in read ? read.text : '',
+      // One form whichever system wrote the file: no byte-order mark, LF line ends.
+      text: read && 'text' in read ? normalizeNewlines(read.text) : '',
       tooLarge: read && 'tooLarge' in read ? read.tooLarge : null,
     };
     cache.set(file.rel, entry);

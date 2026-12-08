@@ -2,7 +2,7 @@
   "name": "shadow-meetings",
   "displayName": "Shadow Meetings",
   "version": "0.1.0",
-  "description": "Search and read the meetings Shadow saves as Markdown on your Mac: notes, transcripts, action items and people. Read-only, local, no account.",
+  "description": "Search and read the meetings Shadow saves as Markdown on your computer: notes, transcripts, action items and people. Read-only, local, no account.",
   "author": {
     "name": "Taper Labs",
     "url": "https://www.shadow.do"

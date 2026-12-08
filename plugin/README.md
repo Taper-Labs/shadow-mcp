@@ -1,6 +1,6 @@
 # Shadow Meetings
 
-Gives Claude read-only access to the meetings [Shadow](https://www.shadow.do) saves as Markdown on your Mac. Shadow is a Mac meeting-notes app; you need it installed, with at least one recorded meeting.
+Gives Claude read-only access to the meetings [Shadow](https://www.shadow.do) saves as Markdown on your computer. Shadow is a meeting-notes app for Mac and Windows; you need it installed, with at least one recorded meeting.
 
 ## What you can ask
 
@@ -29,9 +29,15 @@ Gives Claude read-only access to the meetings [Shadow](https://www.shadow.do) sa
 
 ## Setup
 
-The plugin looks for your Vault in Shadow's default location (`~/Documents/Shadow`). If you chose another folder in Shadow under Settings → Meeting → Vault location, set that folder as the plugin's "Shadow Vault folder" option.
+The plugin looks for your Vault in Shadow's default location (`Shadow` in your Documents folder; on Windows also a Documents folder OneDrive backs up, and `%APPDATA%\Shadow\User Data\Vault`). If you chose another folder in Shadow under Settings → Meeting → Vault location, set that folder as the plugin's "Shadow Vault folder" option.
 
-Requires macOS, the Shadow app, and Node.js 20 or later.
+Requires macOS or Windows, the Shadow app, and Node.js 20 or later.
+
+On native Windows, Claude Code needs `npx` started through `cmd /c`, which this plugin's server entry does not do. If the server does not start there (`/mcp` shows it failed), add it directly instead:
+
+```powershell
+claude mcp add shadow -- cmd /c npx -y shadow-mcp@0.1.0
+```
 
 ## License
 

@@ -22,5 +22,9 @@ cpSync(`${root}assets/icon.png`, `${stage}/icon.png`);
 cpSync(`${root}LICENSE`, `${stage}/LICENSE`);
 
 rmSync(output, { force: true });
-execFileSync(`${root}node_modules/.bin/mcpb`, ['pack', stage, output], { stdio: 'inherit' });
+// Runs the mcpb CLI with this Node: `node_modules/.bin/mcpb` is a shell script
+// that Windows cannot start directly (its `.cmd` twin needs a shell).
+const mcpbPackage = JSON.parse(readFileSync(`${root}node_modules/@anthropic-ai/mcpb/package.json`, 'utf8'));
+const mcpbCli = `${root}node_modules/@anthropic-ai/mcpb/${typeof mcpbPackage.bin === 'string' ? mcpbPackage.bin : mcpbPackage.bin.mcpb}`;
+execFileSync(process.execPath, [mcpbCli, 'pack', stage, output], { stdio: 'inherit' });
 rmSync(`${root}build`, { recursive: true, force: true });

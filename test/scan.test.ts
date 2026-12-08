@@ -1,11 +1,14 @@
-import { mkdirSync, symlinkSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { defaultVaultCandidates, expandHome, isVaultFolder, missingVaultMessage, NO_VAULT_MESSAGE, resolveVault } from '../src/locate.js';
 import { buildIndex, createVaultStore } from '../src/vault.js';
 import {
+  FILE_LINKS,
   IDS,
+  linkFile,
+  linkFolder,
   removeDir,
   standardMeetings,
   tempDir,
@@ -142,10 +145,10 @@ describe('what the scan reads', () => {
     const outside = vault();
     writeMeeting(outside, { id: 'outside-1', title: 'Outside', date: '2026-10-07', folder: 'Elsewhere' });
     mkdirSync(join(root, 'Meetings'), { recursive: true });
-    symlinkSync(join(outside, 'Elsewhere'), join(root, 'Meetings', 'Linked'));
-    symlinkSync(join(outside, 'Elsewhere', 'Outside.md'), join(root, 'Meetings', 'Linked page.md'));
+    linkFolder(join(outside, 'Elsewhere'), join(root, 'Meetings', 'Linked'));
+    linkFile(join(outside, 'Elsewhere', 'Outside.md'), join(root, 'Meetings', 'Linked page.md'));
     writeMeeting(root, { id: 'inside-1', title: 'Inside', date: '2026-10-08', folder: 'Meetings/Real' });
-    symlinkSync(join(root, 'Meetings', 'Real'), join(root, 'Meetings', 'Alias'));
+    linkFolder(join(root, 'Meetings', 'Real'), join(root, 'Meetings', 'Alias'));
     const index = buildIndex(root);
     expect(index.meetings.map((m) => m.id)).toEqual(['inside-1']);
   });
@@ -159,11 +162,11 @@ describe('symbolic links inside the Vault', () => {
     writeMeeting(root, { id: 'unsynced-1', title: 'Unsynced', date: '2026-10-08', folder: 'Unsynced Files/Meetings/Unsynced' });
     writeMeeting(root, { id: 'real-1', title: 'Real', date: '2026-10-09', folder: 'Meetings/Real' });
     mkdirSync(join(root, 'Meetings', 'Links'), { recursive: true });
-    symlinkSync(join(outside, 'Elsewhere', 'Outside.md'), join(root, 'Meetings', 'Links', 'Outside.md'));
-    symlinkSync(join(root, 'Unsynced Files', 'Meetings', 'Unsynced', 'Unsynced.md'), join(root, 'Meetings', 'Links', 'Unsynced.md'));
-    symlinkSync(join(root, 'Meetings', 'Real'), join(root, 'Meetings', 'Linked folder'));
+    linkFile(join(outside, 'Elsewhere', 'Outside.md'), join(root, 'Meetings', 'Links', 'Outside.md'));
+    linkFile(join(root, 'Unsynced Files', 'Meetings', 'Unsynced', 'Unsynced.md'), join(root, 'Meetings', 'Links', 'Unsynced.md'));
+    linkFolder(join(root, 'Meetings', 'Real'), join(root, 'Meetings', 'Linked folder'));
     writeFile(root, 'People/Ann Lee (ann@example.com).md', '---\nname: "Ann Lee"\n---\n');
-    symlinkSync(join(outside, 'Elsewhere', 'Outside.md'), join(root, 'People', 'Linked (linked@example.com).md'));
+    linkFile(join(outside, 'Elsewhere', 'Outside.md'), join(root, 'People', 'Linked (linked@example.com).md'));
     const index = buildIndex(root);
     expect(index.meetings.map((m) => m.id)).toEqual(['real-1']);
     expect(index.meetings[0]?.pagePath).toBe('Meetings/Real/Real.md');
@@ -174,18 +177,18 @@ describe('symbolic links inside the Vault', () => {
     const real = vault();
     writeMeeting(real, { id: 'real-2', title: 'Real', date: '2026-10-09', folder: 'Meetings/Real' });
     const root = vault();
-    symlinkSync(join(real, 'Meetings'), join(root, 'Meetings'));
+    linkFolder(join(real, 'Meetings'), join(root, 'Meetings'));
     expect(buildIndex(root).meetings).toEqual([]);
     expect(isVaultFolder(root)).toBe(false);
   });
 
-  it('does not accept a Vault whose only meeting page is a linked file', () => {
+  it.skipIf(!FILE_LINKS)('does not accept a Vault whose only meeting page is a linked file', () => {
     const real = vault();
     writeMeeting(real, { id: 'real-3', title: 'Real', date: '2026-10-09', folder: 'Meetings/Real' });
     const root = vault();
     mkdirSync(join(root, 'Meetings', 'Real'), { recursive: true });
-    symlinkSync(join(real, 'Meetings', 'Real', 'Real.md'), join(root, 'Meetings', 'Real', 'Real.md'));
-    symlinkSync(join(real, 'Meetings', 'Real'), join(root, 'Meetings', 'Linked'));
+    linkFile(join(real, 'Meetings', 'Real', 'Real.md'), join(root, 'Meetings', 'Real', 'Real.md'));
+    linkFolder(join(real, 'Meetings', 'Real'), join(root, 'Meetings', 'Linked'));
     expect(isVaultFolder(root)).toBe(false);
   });
 
@@ -194,7 +197,7 @@ describe('symbolic links inside the Vault', () => {
     writeStandardVault(real);
     const parent = vault();
     const link = join(parent, 'Vault link');
-    symlinkSync(real, link);
+    linkFolder(real, link);
     expect(resolveVault({ flag: link })).toBe(link);
     const index = buildIndex(link);
     expect(index.meetings).toHaveLength(4);
@@ -222,11 +225,11 @@ describe('locating the Vault', () => {
     expect(resolveVault({ flag: empty })).toBeNull();
   });
 
-  it('does not accept a SHADOW.md that is a symlink to a file outside the folder', () => {
+  it.skipIf(!FILE_LINKS)('does not accept a SHADOW.md that is a symlink to a file outside the folder', () => {
     const outside = vault();
     writeGuide(outside);
     const root = vault();
-    symlinkSync(join(outside, 'SHADOW.md'), join(root, 'SHADOW.md'));
+    linkFile(join(outside, 'SHADOW.md'), join(root, 'SHADOW.md'));
     expect(isVaultFolder(root)).toBe(false);
   });
 
@@ -273,7 +276,7 @@ describe('locating the Vault', () => {
     expect(resolveVault({ home })).toBe(join(home, 'Documents', 'Shadow 2'));
     writeGuide(join(home, 'Library', 'Application Support', 'Shadow', 'User Data', 'Vault'));
     expect(resolveVault({ home })).toBe(join(home, 'Documents', 'Shadow 2'));
-    expect(defaultVaultCandidates(home)).toContain(join(home, 'Library', 'Application Support', 'Shadow', 'User Data', 'Vault'));
+    expect(defaultVaultCandidates(home, 'darwin')).toContain(join(home, 'Library', 'Application Support', 'Shadow', 'User Data', 'Vault'));
   });
 
   it('expands ~', () => {
