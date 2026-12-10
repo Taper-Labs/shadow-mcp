@@ -1,6 +1,6 @@
 {
   "name": "shadow",
-  "description": "Plugins for Shadow, the Mac meeting-notes app",
+  "description": "Plugins for Shadow, the meeting-notes app for Mac and Windows",
   "owner": {
     "name": "Taper Labs"
   },
@@ -8,7 +8,7 @@
     {
       "name": "shadow-meetings",
       "source": "./plugin",
-      "description": "Search and read the meetings Shadow saves as Markdown on your Mac. Read-only, local, no account."
+      "description": "Search and read the meetings Shadow saves as Markdown on your computer. Read-only, local, no account."
     }
   ]
 }

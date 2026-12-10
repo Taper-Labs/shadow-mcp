@@ -3,7 +3,7 @@
 // page claiming its id, linear-time parsing of hostile text, big but
 // plausible meetings, paging that returns everything, and input validation.
 
-import { renameSync, rmSync, symlinkSync, truncateSync, utimesSync, writeFileSync } from 'node:fs';
+import { renameSync, rmSync, truncateSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { isTableSeparator, parseFrontmatter, parsePersonFileName, parseReferenceId, parseTranscript } from '../src/markdown.js';
@@ -14,7 +14,7 @@ import { toolResult } from '../src/server.js';
 import { findPerson, getMeeting, getTranscript, listActionItems, listMeetings, searchMeetingsTool } from '../src/tools.js';
 import type { VaultIndex } from '../src/types.js';
 import { buildIndex, createVaultStore } from '../src/vault.js';
-import { removeDir, tempDir, transcriptFile, writeFile, writeGuide, writeMeeting } from './helpers/vault.js';
+import { FILE_LINKS, linkFile, linkFolder, removeDir, tempDir, transcriptFile, writeFile, writeGuide, writeMeeting } from './helpers/vault.js';
 
 const ID = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 const OTHER_ID = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
@@ -50,7 +50,7 @@ function fits<T>(value: T): T {
 }
 
 describe('no reads through a link swapped in after indexing', () => {
-  it('a Transcript.md replaced by a link is reported as no transcript', () => {
+  it.skipIf(!FILE_LINKS)('a Transcript.md replaced by a link is reported as no transcript', () => {
     const root = vault();
     const outside = vault();
     writeFileSync(join(outside, 'secret.txt'), '[00:00] Secret: PRIVATE KEY MATERIAL OUTSIDE THE VAULT\n');
@@ -59,7 +59,7 @@ describe('no reads through a link swapped in after indexing', () => {
     const index = indexOf(root);
     const path = join(root, folder, 'Transcript.md');
     rmSync(path);
-    symlinkSync(join(outside, 'secret.txt'), path);
+    linkFile(join(outside, 'secret.txt'), path);
     expect(() => getTranscript(index, { id: ID })).toThrow(/has no transcript/u);
     expect(() => getTranscript(index, { id: ID })).not.toThrow(outside);
     expect(searchMeetingsTool(index, { query: 'private key' }).total_meetings_matched).toBe(0);
@@ -73,7 +73,7 @@ describe('no reads through a link swapped in after indexing', () => {
     const folder = writeMeeting(root, { id: ID, title: 'Standup', date: '2026-11-10', transcript: ['[00:00] Speaker 1: hello'] });
     const index = indexOf(root);
     renameSync(join(root, folder), join(root, `${folder}-moved`));
-    symlinkSync(join(outside, 'elsewhere'), join(root, folder));
+    linkFolder(join(outside, 'elsewhere'), join(root, folder));
     expect(() => getTranscript(index, { id: ID })).toThrow(/has no transcript/u);
     expect(searchMeetingsTool(index, { query: 'outside' }).total_meetings_matched).toBe(0);
   });

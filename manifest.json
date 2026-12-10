@@ -3,8 +3,8 @@
   "name": "shadow-mcp",
   "display_name": "Shadow Meetings",
   "version": "0.1.0",
-  "description": "Search and read the meetings Shadow saves as Markdown on your Mac: notes, transcripts, action items and people. Read-only.",
-  "long_description": "Shadow is a Mac meeting-notes app that saves every meeting as Markdown in a folder you own. This extension gives Claude six read-only tools over that folder: list meetings, search titles, notes and transcripts, read a meeting's notes, read its transcript, list action items, and look up a person. It runs on your Mac, needs no account, makes no network requests and never changes your files. Requires the Shadow Mac app.",
+  "description": "Search and read the meetings Shadow saves as Markdown on your computer: notes, transcripts, action items and people. Read-only.",
+  "long_description": "Shadow is a meeting-notes app for Mac and Windows that saves every meeting as Markdown in a folder you own. This extension gives Claude six read-only tools over that folder: list meetings, search titles, notes and transcripts, read a meeting's notes, read its transcript, list action items, and look up a person. It runs on your computer, needs no account, makes no network requests and never changes your files. Requires the Shadow app.",
   "author": {
     "name": "Taper Labs",
     "url": "https://www.shadow.do"
@@ -29,9 +29,8 @@
     "vault": {
       "type": "directory",
       "title": "Shadow Vault folder",
-      "description": "The folder shown in Shadow under Settings → Meeting → Vault location.",
-      "required": true,
-      "default": "${HOME}/Documents/Shadow"
+      "description": "The folder shown in Shadow under Settings → Meeting → Vault location. Leave empty to use Shadow's default location.",
+      "required": false
     }
   },
   "tools": [
@@ -45,7 +44,7 @@
   "keywords": ["meetings", "meeting notes", "transcripts", "markdown", "obsidian", "shadow"],
   "license": "MIT",
   "compatibility": {
-    "platforms": ["darwin"],
+    "platforms": ["darwin", "win32"],
     "runtimes": {
       "node": ">=20.0.0"
     }

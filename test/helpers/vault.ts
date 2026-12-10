@@ -1,7 +1,7 @@
 // Writes synthetic Vaults in the format the Shadow app writes. All people
 // and meetings here are invented.
 
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -267,4 +267,38 @@ export function writeStandardVault(root: string): void {
   writePerson(root, ANN, 'person_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
   writePerson(root, BEN, 'person_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb');
   writePerson(root, EVE, 'person_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee');
+}
+
+/**
+ * A link to a folder: a symbolic link on macOS, a directory junction on
+ * Windows. Any Windows user can make a junction without admin rights, so it is
+ * the link a Vault on Windows can really contain. (The type is ignored off Windows.)
+ */
+export function linkFolder(target: string, path: string): void {
+  symlinkSync(target, path, 'junction');
+}
+
+/** Whether this process may make a symbolic link to a file (on Windows only with Developer Mode or admin rights). */
+export const FILE_LINKS: boolean = (() => {
+  const dir = tempDir('shadow-mcp-link-probe-');
+  try {
+    writeFileSync(join(dir, 'target'), '');
+    symlinkSync(join(dir, 'target'), join(dir, 'link'), 'file');
+    return true;
+  } catch {
+    return false;
+  } finally {
+    removeDir(dir);
+  }
+})();
+
+/**
+ * A symbolic link to a file. Where this process may not make one (Windows
+ * without Developer Mode), it makes nothing and returns false: such a Vault
+ * cannot hold that link either.
+ */
+export function linkFile(target: string, path: string): boolean {
+  if (!FILE_LINKS) return false;
+  symlinkSync(target, path, 'file');
+  return true;
 }

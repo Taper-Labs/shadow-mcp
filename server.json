@@ -1,7 +1,7 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Taper-Labs/shadow-mcp",
-  "description": "Read-only access to the meetings Shadow saves as Markdown on your Mac.",
+  "description": "Read-only access to the meetings Shadow saves as Markdown on your computer.",
   "repository": {
     "url": "https://github.com/Taper-Labs/shadow-mcp",
     "source": "github"
